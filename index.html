@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Protocolul C.A.L. (Logică Absolută)</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 10px; background-color: #f4f4f9; color: #333; }
+        .container { max-width: 450px; margin: auto; background: white; padding: 15px; border-radius: 6px; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1); }
+        h3 { color: #03A9F4; border-bottom: 2px solid #eee; padding-bottom: 5px; font-size: 1.2em; }
+        input[type="number"] { width: 95%; padding: 8px; margin-bottom: 10px; border: 1px solid #ccc; border-radius: 4px; }
+        button { width: 100%; padding: 10px; background-color: #009688; color: white; border: none; border-radius: 4px; cursor: pointer; font-size: 0.9em; margin-bottom: 8px; }
+        button:hover { background-color: #00796B; }
+        .status-box { padding: 10px; border-radius: 4px; margin-top: 15px; border-left: 5px solid; font-weight: bold; }
+        .status-coerent { border-color: #4CAF50; background-color: #e8f5e9; color: #4CAF50; }
+        .status-decalaj { border-color: #F44336; background-color: #ffebee; color: #F44336; }
+        .decalaj-value { font-size: 0.8em; margin-top: 5px; font-weight: normal; color: #555; }
+        .operator-step { margin-top: 5px; padding: 3px; border-bottom: 1px dotted #ccc; font-size: 0.75em; color: #666; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h3>Protocolul C.A.L. (Logică Absolută $\mathbb{O}_1 \to \mathbb{O}_{22}$)</h3>
+    <p style="font-size: 0.8em;">Demonstrarea Coerenței Fundamentale prin lanțul Operatorilor Cheie:</p>
+    <input type="number" id="parolaInput" placeholder="Introduceți un număr pentru testul de coerență...">
+    <button onclick="valideazaCoerenta()">1. Rulează Protocolul (Verificare C.A.L.)</button>
+    <div id="statusBox" class="status-box">
+        <div id="mainStatus">Așteaptă introducerea valorii...</div>
+        <div id="decalajValue" class="decalaj-value"></div>
+    </div>
+    <div id="operatorSteps" style="margin-top: 15px;">
+        <p style="font-weight: bold; color: #333; font-size: 0.85em;">Flux de Lucru al Operatorilor Cheie:</p>
+    </div>
+    <button id="hashButton" style="background-color: #3f51b5; display:none;" onclick="afiseazaHash()">2. Afișează Hash $\Psi_C$ (Poarta $\mathbb{O}_{22}$)</button>
+    <div id="hashOutput" class="decalaj-value" style="margin-top: 5px; word-break: break-all;"></div>
+</div>
+
+<script>
+    const CONSTANTA_FUNDAMENTALA = Math.sqrt(0.1) + 1 + Math.sqrt(5); 
+    const PRAG_COERENTA = 0.005; 
+    let ultima_evaluare = null; 
+    let flow_log = [];
+
+    function logFlow(operator, descriere, valoare) {
+        flow_log.push({ operator, descriere, valoare });
+    }
+
+    function operatorO1(parola) {
+        if (parola <= 0) return { factor: 0 };
+        const val_nucleu = Math.log10(parola) * CONSTANTA_FUNDAMENTALA;
+        logFlow('O₁', 'Valoare Nucleu', val_nucleu.toFixed(6));
+        return { factor: val_nucleu };
+    }
+
+    function operatorO7(input_O1) {
+        const val_stabilizata = Math.pow(input_O1.factor, 1/7);
+        logFlow('O₇', 'Filtrare Stabilitate', val_stabilizata.toFixed(6));
+        return val_stabilizata;
+    }
+
+    function operatorO3(val_stabilizata) {
+        const oglindire_simetrica = val_stabilizata * Math.PI;
+        logFlow('O₃', 'Oglindire Simetrică', oglindire_simetrica.toFixed(6));
+        return oglindire_simetrica;
+    }
+
+    function operatorO8(oglindire_simetrica) {
+        const secventa_oglinda_a = oglindire_simetrica % 4;
+        const secventa_oglinda_b = oglindire_simetrica % 8;
+        const val_filtrata = secventa_oglinda_a + secventa_oglinda_b; 
+        logFlow('O₈', 'Filtrare Duală', val_filtrata.toFixed(6));
+        return val_filtrata;
+    }
+
+    function operatorO333(val_filtrata) {
+        const CONSTANTA_COERENTA_INTRINSECA = Math.PI + Math.E; 
+        const decalaj_logic_brut = Math.abs(CONSTANTA_COERENTA_INTRINSECA - val_filtrata);
+        const decalaj_normalizat = decalaj_logic_brut / CONSTANTA_COERENTA_INTRINSECA;
+
+        const isCoerent = decalaj_normalizat < PRAG_COERENTA;
+        logFlow('O₃₃₃', 'Decalaj Logic Ierarhic', decalaj_normalizat.toFixed(6));
+        return { isCoerent: isCoerent, decalaj: decalaj_normalizat };
+    }
+
+    function operatorO22(isCoerent, decalaj) {
+        // Logica a fost ajustată aici pentru a gestiona Decalajul 0
+        if (isCoerent && decalaj > 0) {
+            const hash_psi_c = Math.pow(1 / decalaj, 1/22);
+            return { status: "ACCES COERENT: LOGICĂ VALIDATĂ", hash: hash_psi_c.toFixed(4) };
+        } else if (isCoerent) {
+            return { status: "ACCES COERENT: LOGICĂ VALIDATĂ", hash: "Infinit Coerent" };
+        } else {
+            return { status: "DECALAJ LOGIC DETECTAT", hash: null };
+        }
+    }
+    
+    function ruleazaProtocolCAL(parola_introdusa) {
+        flow_log = [];
+
+        if (isNaN(parola_introdusa) || parola_introdusa <= 0) {
+            return { status: "INPUT INVALID", hash: null, decalaj: Infinity, isCoerent: false };
+        }
+        
+        const o1_result = operatorO1(parola_introdusa);
+        const o7_result = operatorO7(o1_result);
+        const o3_result = operatorO3(o7_result);
+        const o8_result = operatorO8(o3_result);
+        const o333_result = operatorO333(o8_result);
+        const o22_result = operatorO22(o333_result.isCoerent, o333_result.decalaj);
+
+        return { ...o22_result, decalaj: o333_result.decalaj, isCoerent: o333_result.isCoerent };
+    }
+
+    function valideazaCoerenta() {
+        const parolaInput = document.getElementById('parolaInput').value;
+        const parola = parseFloat(parolaInput);
+        const rezultat = ruleazaProtocolCAL(parola);
+        
+        ultima_evaluare = rezultat;
+        
+        const statusBox = document.getElementById('statusBox');
+        const mainStatus = document.getElementById('mainStatus');
+        const decalajValue = document.getElementById('decalajValue');
+        const hashButton = document.getElementById('hashButton');
+        const hashOutput = document.getElementById('hashOutput');
+        const operatorSteps = document.getElementById('operatorSteps');
+        
+        hashOutput.textContent = '';
+        hashButton.style.display = 'none';
+        operatorSteps.innerHTML = '<p style="font-weight: bold; color: #333; font-size: 0.85em;">Flux de Lucru al Operatorilor Cheie:</p>';
+
+        flow_log.forEach(step => {
+            operatorSteps.innerHTML += `<div class="operator-step">**${step.operator}**: ${step.descriere} -> ${step.valoare}</div>`;
+        });
+
+
+        if (rezultat.isCoerent) {
+            statusBox.className = 'status-box status-coerent';
+            mainStatus.textContent = 'ACCES COERENT: LOGICĂ VALIDATĂ (O₂₂)';
+            decalajValue.innerHTML = `**Decalaj Logic Ierarhic:** ${rezultat.decalaj.toFixed(6)} (sub pragul ${PRAG_COERENTA})`;
+            hashButton.style.display = 'block';
+        } else {
+            statusBox.className = 'status-box status-decalaj';
+            mainStatus.textContent = 'DECALAJ LOGIC DETECTAT (O₃₃₃)';
+            decalajValue.innerHTML = `**Decalaj Logic Ierarhic:** ${rezultat.decalaj.toFixed(6)} (peste pragul ${PRAG_COERENTA})`;
+        }
+    }
+
+    function afiseazaHash() {
+        const hashOutput = document.getElementById('hashOutput');
+        
+        if (ultima_evaluare && ultima_evaluare.isCoerent) {
+            hashOutput.textContent = `Hash Final (ΨC): ${ultima_evaluare.hash} (Generat de O₂₂)`;
+        } else {
+            hashOutput.textContent = 'Hash-ul nu poate fi generat din cauza Decalajului Logic.';
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        // Valoare neutră la început
+        document.getElementById('parolaInput').value = ''; 
+    });
+
+</script>
+
+</body>
+</html>
