@@ -1,0 +1,61 @@
+name: Verify
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify presentation and Devpost link
+        run: |
+          test -s README.md
+          grep -qi "devpost" README.md
+      - name: Verify Python, HTML and JSON syntax
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          from html.parser import HTMLParser
+          for path in pathlib.Path('.').rglob('*'):
+              if '.git' in path.parts or not path.is_file():
+                  continue
+              if path.suffix == '.py':
+                  compile(path.read_text(errors='ignore'), str(path), 'exec')
+              elif path.suffix in ('.html', '.htm'):
+                  HTMLParser().feed(path.read_text(errors='ignore'))
+              elif path.suffix == '.json':
+                  json.loads(path.read_text())
+          PY
+      - name: Verify JavaScript syntax
+        run: |
+          find . -name '*.js' -not -path './.git/*' -print0 | xargs -0 -r -n1 node --check
+          python3 - <<'PY'
+          import pathlib, re, subprocess, sys, tempfile
+          failed = False
+          for path in pathlib.Path('.').rglob('*.html'):
+              if '.git' in path.parts:
+                  continue
+              text = path.read_text(errors='ignore')
+              for i, m in enumerate(re.finditer(r'<script([^>]*)>(.*?)</script>', text, re.S | re.I), 1):
+                  attrs, code = m.group(1), m.group(2).strip()
+                  if not code or re.search(r'\bsrc\s*=', attrs, re.I):
+                      continue
+                  if re.search(r'type\s*=\s*["\'](application/json|text/plain)', attrs, re.I):
+                      continue
+                  suffix = '.mjs' if re.search(r'type\s*=\s*["\']module', attrs, re.I) else '.js'
+                  with tempfile.NamedTemporaryFile('w', suffix=suffix, delete=False) as f:
+                      f.write(code)
+                      name = f.name
+                  r = subprocess.run(['node', '--check', name], capture_output=True, text=True)
+                  if r.returncode:
+                      print(f'{path} inline script {i}:')
+                      print(r.stderr)
+                      failed = True
+          sys.exit(1 if failed else 0)
+          PY
